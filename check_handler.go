@@ -11,7 +11,8 @@ type checkerFunc func(*Checker, *Check)
 
 var userAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/44.0.2403.157 Safari/537.36"
 
-// statusChecker check username by response status code
+// statusChecker checks if a username exists on a website by checking the
+// status code of the response. A 200 status code is considered a success.
 func statusChecker(checker *Checker, check *Check) {
 	// res, err := http.Get(check.ProbeUrl())
 	var client = checker.CreateClient()
@@ -48,7 +49,8 @@ func statusChecker(checker *Checker, check *Check) {
 	checker.results <- check
 }
 
-// bodyChecker unsure username by searching given text in page content
+// bodyChecker returns a checker function that checks if a username exists on a
+// website by searching for a specific string in the response body.
 func bodyChecker(searchText string) checkerFunc {
 
 	return func(checker *Checker, check *Check) {
@@ -96,7 +98,8 @@ func bodyChecker(searchText string) checkerFunc {
 	}
 }
 
-// catchByRedirectUrl check username by redirected page url
+// redirectChecker returns a checker function that checks if a username exists
+// on a website by checking the redirect URL.
 func redirectChecker(redirectUrlTemplate string) checkerFunc {
 	return func(checker *Checker, check *Check) {
 		var client = checker.CreateClient()
