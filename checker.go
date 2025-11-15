@@ -95,7 +95,7 @@ func (c *Checker) checkSite(check *Check) {
 
 func (checker *Checker) CreateClient() *http.Client {
 	var client = &http.Client{}
-	if *checker.conf.ProxyURL != (url.URL{}) {
+	if checker.conf.ProxyURL != nil && *checker.conf.ProxyURL != (url.URL{}) {
 		//adding the proxy settings to the Transport object
 		transport := &http.Transport{
 			Proxy: http.ProxyURL(checker.conf.ProxyURL),
