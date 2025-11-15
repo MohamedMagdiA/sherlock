@@ -16,6 +16,7 @@ type Check struct {
 	found    bool // Keeps username is found or not on the website
 	failed   bool // Keeps check is success or not
 	errorMsg string
+	client   *http.Client
 }
 
 type CheckConfig struct {
@@ -29,6 +30,7 @@ type Checker struct {
 	results  resultChan
 	wg       *sync.WaitGroup
 	conf     *CheckConfig
+	client   *http.Client
 }
 
 // ProfileURL return profile url of username
@@ -46,6 +48,16 @@ func (c *Check) ProbeURL() string {
 }
 
 func newChecker(username string, sites *[]Site, proxyURL *url.URL, verbose bool) *Checker {
+	var client = &http.Client{}
+	if *proxyURL != (url.URL{}) {
+		transport := &http.Transport{
+			Proxy: http.ProxyURL(proxyURL),
+		}
+		client = &http.Client{
+			Transport: transport,
+		}
+	}
+
 	return &Checker{
 		username: username,
 		results:  make(resultChan),
@@ -55,6 +67,7 @@ func newChecker(username string, sites *[]Site, proxyURL *url.URL, verbose bool)
 			Verbose:  verbose,
 			ProxyURL: proxyURL,
 		},
+		client: client,
 	}
 }
 
@@ -66,6 +79,7 @@ func (c *Checker) Check() {
 			username: c.username,
 			site:     &sites[i],
 		}
+		check.client = c.client
 
 		go c.checkSite(check)
 	}
@@ -93,19 +107,3 @@ func (c *Checker) checkSite(check *Check) {
 	check.site.checkerFn(c, check)
 }
 
-func (checker *Checker) CreateClient() *http.Client {
-	var client = &http.Client{}
-	if *checker.conf.ProxyURL != (url.URL{}) {
-		//adding the proxy settings to the Transport object
-		transport := &http.Transport{
-			Proxy: http.ProxyURL(checker.conf.ProxyURL),
-		}
-
-		//adding the Transport object to the http Client
-		client = &http.Client{
-			Transport: transport,
-		}
-	}
-
-	return client
-}

@@ -14,7 +14,7 @@ var userAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like
 // statusChecker check username by response status code
 func statusChecker(checker *Checker, check *Check) {
 	// res, err := http.Get(check.ProbeUrl())
-	var client = checker.CreateClient()
+	var client = checker.client
 
 	req, err := http.NewRequest("GET", check.ProbeURL(), nil)
 	req.Header.Set("User-Agent", userAgent)
@@ -42,7 +42,7 @@ func bodyChecker(searchText string) checkerFunc {
 
 	return func(checker *Checker, check *Check) {
 		// res, err := http.Get(check.ProbeUrl())
-		var client = checker.CreateClient()
+		var client = checker.client
 		req, err := http.NewRequest("GET", check.ProbeURL(), nil)
 		req.Header.Set("User-Agent", userAgent)
 		res, err := client.Do(req)
@@ -77,7 +77,7 @@ func bodyChecker(searchText string) checkerFunc {
 // catchByRedirectUrl check username by redirected page url
 func redirectChecker(redirectUrlTemplate string) checkerFunc {
 	return func(checker *Checker, check *Check) {
-		var client = checker.CreateClient()
+		var client = checker.client
 		client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 			return http.ErrUseLastResponse
 		}
