@@ -46,8 +46,6 @@ Flags:
 
 ## TODO:
 
-- [ ] Write tests
-
 
 ## License
 
