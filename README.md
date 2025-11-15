@@ -27,27 +27,33 @@ go get -u github.com/mesuutt/sherlock
 
 ## Usage
 
+To check for a username, run the following command:
+
 ```bash
-$ sherlock --help
-Find usernames across social networks
+sherlock <username>
+```
 
-Usage:
-  sharlock USERNAME
+For example:
 
-Examples:
+```bash
 sherlock user123
+```
 
-Flags:
-  -h, --help         help for sharlock
-  -i, --only-found     Prints only found messages. Errors, and invalid username errors will not appear.
-  -p, --proxy string   Make requests over a proxy.
-  -v, --verbose        Enable verbose mode for detailed error messages.
+### Flags
+
+- `-h`, `--help`: Show the help message.
+- `-i`, `--only-found`: Print only found messages.
+- `-p`, `--proxy`: Make requests over a proxy.
+- `-v`, `--verbose`: Enable verbose mode for detailed error messages.
 ```
 
 ## TODO:
 
 - [ ] Write tests
 
+## Contributing
+
+Contributions are welcome! Please open an issue or submit a pull request.
 
 ## License
 

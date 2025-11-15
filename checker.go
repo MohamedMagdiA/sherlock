@@ -10,6 +10,7 @@ import (
 
 type resultChan chan *Check
 
+// Check represents the result of a single check for a specific site.
 type Check struct {
 	site     *Site
 	username string
@@ -18,11 +19,13 @@ type Check struct {
 	errorMsg string
 }
 
+// CheckConfig stores the configuration for the checker.
 type CheckConfig struct {
 	Verbose  bool
 	ProxyURL *url.URL
 }
 
+// Checker manages the process of checking for a username across multiple sites.
 type Checker struct {
 	username string
 	sites    []Site
@@ -31,12 +34,12 @@ type Checker struct {
 	conf     *CheckConfig
 }
 
-// ProfileURL return profile url of username
+// ProfileURL returns the URL of the user's profile on a specific site.
 func (c *Check) ProfileURL() string {
 	return fmt.Sprintf(c.site.profileURL, c.username)
 }
 
-// ProbeURL return page which using for check existance of username
+// ProbeURL returns the URL to be checked for the existence of the username.
 func (c *Check) ProbeURL() string {
 	if c.site.probeURL != "" {
 		return fmt.Sprintf(c.site.probeURL, c.username)
@@ -45,6 +48,12 @@ func (c *Check) ProbeURL() string {
 
 }
 
+// newChecker creates a new Checker instance.
+//
+// username is the username to check.
+// sites is a slice of sites to check.
+// proxyURL is the URL of the proxy to use.
+// verbose is a flag to enable verbose mode.
 func newChecker(username string, sites *[]Site, proxyURL *url.URL, verbose bool) *Checker {
 	return &Checker{
 		username: username,
@@ -58,7 +67,8 @@ func newChecker(username string, sites *[]Site, proxyURL *url.URL, verbose bool)
 	}
 }
 
-// Check start checker goroutine for site
+// Check starts the checking process. It iterates over the sites and
+// starts a goroutine for each site.
 func (c *Checker) Check() {
 	for i := 0; len(c.sites) > i; i++ {
 		c.wg.Add(1)
@@ -73,7 +83,7 @@ func (c *Checker) Check() {
 	close(c.results)
 }
 
-// Results gives check result channel
+// Results returns the channel of check results.
 func (c *Checker) Results() resultChan {
 	return c.results
 }
@@ -93,6 +103,8 @@ func (c *Checker) checkSite(check *Check) {
 	check.site.checkerFn(c, check)
 }
 
+// CreateClient creates a new HTTP client. If a proxy is configured,
+// the client will be configured to use it.
 func (checker *Checker) CreateClient() *http.Client {
 	var client = &http.Client{}
 	if checker.conf.ProxyURL != nil && *checker.conf.ProxyURL != (url.URL{}) {

@@ -10,6 +10,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// main is the entry point of the application. It parses command-line
+// arguments, initializes the checker, and prints the results.
 func main() {
 	var filterOnlyFounds bool
 	var proxyStr string
@@ -86,6 +88,7 @@ func main() {
 
 }
 
+// showBanner prints the application's banner to the console.
 func showBanner() {
 	banner := `
                                               ."""-.
