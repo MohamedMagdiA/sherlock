@@ -64,7 +64,7 @@ func (c *Checker) Check() {
 		c.wg.Add(1)
 		check := &Check{
 			username: c.username,
-			site:     &sites[i],
+			site:     &c.sites[i],
 		}
 
 		go c.checkSite(check)
