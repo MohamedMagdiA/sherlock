@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -100,7 +101,8 @@ func redirectChecker(redirectUrlTemplate string) checkerFunc {
 		}
 		var errorURL string
 		if strings.Contains(redirectUrlTemplate, "%s") {
-			errorURL = fmt.Sprintf(redirectUrlTemplate, check.username)
+			// Sentinel: Sanitize username to prevent URL injection/path traversal
+			errorURL = fmt.Sprintf(redirectUrlTemplate, url.PathEscape(check.username))
 		} else {
 			errorURL = redirectUrlTemplate
 		}
