@@ -33,15 +33,16 @@ type Checker struct {
 
 // ProfileURL return profile url of username
 func (c *Check) ProfileURL() string {
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, url.PathEscape(c.username))
 }
 
 // ProbeURL return page which using for check existance of username
 func (c *Check) ProbeURL() string {
+	encodedUsername := url.PathEscape(c.username)
 	if c.site.probeURL != "" {
-		return fmt.Sprintf(c.site.probeURL, c.username)
+		return fmt.Sprintf(c.site.probeURL, encodedUsername)
 	}
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, encodedUsername)
 
 }
 
