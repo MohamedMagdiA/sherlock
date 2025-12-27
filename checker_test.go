@@ -46,6 +46,30 @@ func TestStatusChecker(t *testing.T) {
 	}
 }
 
+func TestUsernameEscaping(t *testing.T) {
+	// Test case for ensuring username is escaped in URL
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// We expect the username "foo/bar" to be escaped as "foo%2Fbar" in the RequestURI
+		// r.URL.Path is automatically decoded, so we check RequestURI
+		if r.RequestURI != "/foo%2Fbar" {
+			t.Errorf("Expected RequestURI to be /foo%%2Fbar, got %s", r.RequestURI)
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	site := Site{
+		name:       "test",
+		profileURL: server.URL + "/%s",
+		checkerFn:  statusChecker,
+	}
+
+	checker := newChecker("foo/bar", &[]Site{site}, &url.URL{}, false)
+	go checker.Check()
+
+	<-checker.Results()
+}
+
 func TestRedirectChecker(t *testing.T) {
 	// Test case where the user is found (no redirect to the error URL)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
