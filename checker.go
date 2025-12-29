@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"regexp"
 	"sync"
+	"time"
 )
 
 type resultChan chan *Check
@@ -94,7 +95,9 @@ func (c *Checker) checkSite(check *Check) {
 }
 
 func (checker *Checker) CreateClient() *http.Client {
-	var client = &http.Client{}
+	var client = &http.Client{
+		Timeout: 5 * time.Second,
+	}
 	if *checker.conf.ProxyURL != (url.URL{}) {
 		//adding the proxy settings to the Transport object
 		transport := &http.Transport{
@@ -102,9 +105,7 @@ func (checker *Checker) CreateClient() *http.Client {
 		}
 
 		//adding the Transport object to the http Client
-		client = &http.Client{
-			Transport: transport,
-		}
+		client.Transport = transport
 	}
 
 	return client
