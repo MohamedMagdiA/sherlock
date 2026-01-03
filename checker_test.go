@@ -5,7 +5,17 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 )
+
+func TestCreateClientTimeout(t *testing.T) {
+	checker := newChecker("testuser", &[]Site{}, &url.URL{}, false)
+	client := checker.CreateClient()
+
+	if client.Timeout != 5*time.Second {
+		t.Errorf("Expected client timeout to be 5s, but got %v", client.Timeout)
+	}
+}
 
 func TestStatusChecker(t *testing.T) {
 	// Test case for a found user (200 OK)
