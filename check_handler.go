@@ -17,6 +17,19 @@ func statusChecker(checker *Checker, check *Check) {
 	var client = checker.CreateClient()
 
 	req, err := http.NewRequest("GET", check.ProbeURL(), nil)
+
+	if err != nil {
+		// Check failed
+		if checker.conf.Verbose {
+			check.errorMsg = err.Error()
+		} else {
+			check.errorMsg = "Request Error"
+		}
+		check.failed = true
+		checker.results <- check
+		return
+	}
+
 	req.Header.Set("User-Agent", userAgent)
 	res, err := client.Do(req)
 
@@ -44,6 +57,19 @@ func bodyChecker(searchText string) checkerFunc {
 		// res, err := http.Get(check.ProbeUrl())
 		var client = checker.CreateClient()
 		req, err := http.NewRequest("GET", check.ProbeURL(), nil)
+
+		if err != nil {
+			// Check failed
+			if checker.conf.Verbose {
+				check.errorMsg = err.Error()
+			} else {
+				check.errorMsg = "Request Error"
+			}
+			check.failed = true
+			checker.results <- check
+			return
+		}
+
 		req.Header.Set("User-Agent", userAgent)
 		res, err := client.Do(req)
 
@@ -83,6 +109,19 @@ func redirectChecker(redirectUrlTemplate string) checkerFunc {
 		}
 
 		req, err := http.NewRequest("GET", check.ProbeURL(), nil)
+
+		if err != nil {
+			// Check failed
+			if checker.conf.Verbose {
+				check.errorMsg = err.Error()
+			} else {
+				check.errorMsg = "Request Error"
+			}
+			check.failed = true
+			checker.results <- check
+			return
+		}
+
 		req.Header.Set("User-Agent", userAgent)
 		res, err := client.Do(req)
 
