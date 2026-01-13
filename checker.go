@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"regexp"
 	"sync"
+	"time"
 )
 
 type resultChan chan *Check
@@ -33,15 +34,17 @@ type Checker struct {
 
 // ProfileURL return profile url of username
 func (c *Check) ProfileURL() string {
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	encodedUsername := url.PathEscape(c.username)
+	return fmt.Sprintf(c.site.profileURL, encodedUsername)
 }
 
 // ProbeURL return page which using for check existance of username
 func (c *Check) ProbeURL() string {
+	encodedUsername := url.PathEscape(c.username)
 	if c.site.probeURL != "" {
-		return fmt.Sprintf(c.site.probeURL, c.username)
+		return fmt.Sprintf(c.site.probeURL, encodedUsername)
 	}
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, encodedUsername)
 
 }
 
@@ -94,7 +97,9 @@ func (c *Checker) checkSite(check *Check) {
 }
 
 func (checker *Checker) CreateClient() *http.Client {
-	var client = &http.Client{}
+	var client = &http.Client{
+		Timeout: 10 * time.Second,
+	}
 	if *checker.conf.ProxyURL != (url.URL{}) {
 		//adding the proxy settings to the Transport object
 		transport := &http.Transport{
@@ -104,6 +109,7 @@ func (checker *Checker) CreateClient() *http.Client {
 		//adding the Transport object to the http Client
 		client = &http.Client{
 			Transport: transport,
+			Timeout:   10 * time.Second,
 		}
 	}
 
