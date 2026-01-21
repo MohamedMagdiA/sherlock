@@ -1,0 +1,4 @@
+## 2025-05-18 - Context-Aware URL Sanitization
+**Vulnerability:** Usernames were directly injected into URL templates using `fmt.Sprintf`. This allowed path traversal (e.g. `../`) and query parameter injection (e.g. `&admin=1`) when the username contained special characters.
+**Learning:** Blindly URL-encoding variables is not enough; one must distinguish between path segments (where `/` is special) and query parameters (where `&` and `=` are special). Go's `url.PathEscape` handles path segments but leaves `&` unescaped, while `url.QueryEscape` handles query parameters but encodes spaces as `+` which might be incorrect in paths.
+**Prevention:** Use a helper function that detects the context (Path vs Query) within the URL template and applies the appropriate escaping function (`url.PathEscape` or `url.QueryEscape`).
