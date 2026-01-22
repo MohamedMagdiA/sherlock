@@ -31,17 +31,22 @@ type Checker struct {
 	conf     *CheckConfig
 }
 
+// escapeUsername sanitizes the username for safe use in URLs
+func escapeUsername(username string) string {
+	return url.PathEscape(username)
+}
+
 // ProfileURL return profile url of username
 func (c *Check) ProfileURL() string {
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, escapeUsername(c.username))
 }
 
 // ProbeURL return page which using for check existance of username
 func (c *Check) ProbeURL() string {
 	if c.site.probeURL != "" {
-		return fmt.Sprintf(c.site.probeURL, c.username)
+		return fmt.Sprintf(c.site.probeURL, escapeUsername(c.username))
 	}
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, escapeUsername(c.username))
 
 }
 
