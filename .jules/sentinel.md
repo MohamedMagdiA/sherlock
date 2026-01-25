@@ -1,0 +1,4 @@
+## 2024-05-24 - URL Injection Prevention in Template Strings
+**Vulnerability:** Usernames were injected directly into URL strings using `fmt.Sprintf` without sanitization. This allowed attackers to manipulate the URL path (e.g., `../`) or inject query parameters (`?param=val`).
+**Learning:** Standard Go `net/url` library provides `PathEscape` and `QueryEscape`, but choosing the correct one depends on the context (path vs query). Templates with placeholders `%s` require analyzing the position of the placeholder to determine the correct escaping strategy. `PathEscape` is generally safer for path segments as it encodes spaces as `%20` instead of `+`.
+**Prevention:** Always escape user input before substituting into URL templates. Use a helper function like `escapeUsername` to dynamically select `url.PathEscape` or `url.QueryEscape` based on the template structure.
