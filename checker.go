@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 	"sync"
 )
 
@@ -31,18 +32,38 @@ type Checker struct {
 	conf     *CheckConfig
 }
 
+// escapeUsername sanitizes the username based on its context in the URL template
+func escapeUsername(template string, username string) string {
+	idx := strings.Index(template, "%s")
+	if idx == -1 {
+		// Should not happen if template is valid, but return as is or encoded safely?
+		// Default to PathEscape as it's safer generally.
+		return url.PathEscape(username)
+	}
+
+	qIdx := strings.Index(template, "?")
+	// If ? exists and is before %s, we are in the query string (or fragment if # was there, but assume query)
+	if qIdx != -1 && qIdx < idx {
+		return url.QueryEscape(username)
+	}
+
+	return url.PathEscape(username)
+}
+
 // ProfileURL return profile url of username
 func (c *Check) ProfileURL() string {
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	escaped := escapeUsername(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, escaped)
 }
 
 // ProbeURL return page which using for check existance of username
 func (c *Check) ProbeURL() string {
 	if c.site.probeURL != "" {
-		return fmt.Sprintf(c.site.probeURL, c.username)
+		escaped := escapeUsername(c.site.probeURL, c.username)
+		return fmt.Sprintf(c.site.probeURL, escaped)
 	}
-	return fmt.Sprintf(c.site.profileURL, c.username)
-
+	escaped := escapeUsername(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, escaped)
 }
 
 func newChecker(username string, sites *[]Site, proxyURL *url.URL, verbose bool) *Checker {
