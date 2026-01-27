@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 	"sync"
 )
 
@@ -33,15 +34,15 @@ type Checker struct {
 
 // ProfileURL return profile url of username
 func (c *Check) ProfileURL() string {
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return escapeUsername(c.site.profileURL, c.username)
 }
 
 // ProbeURL return page which using for check existance of username
 func (c *Check) ProbeURL() string {
 	if c.site.probeURL != "" {
-		return fmt.Sprintf(c.site.probeURL, c.username)
+		return escapeUsername(c.site.probeURL, c.username)
 	}
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return escapeUsername(c.site.profileURL, c.username)
 
 }
 
@@ -108,4 +109,11 @@ func (checker *Checker) CreateClient() *http.Client {
 	}
 
 	return client
+}
+
+func escapeUsername(template string, username string) string {
+	if strings.Contains(strings.Split(template, "%s")[0], "?") {
+		return fmt.Sprintf(template, url.QueryEscape(username))
+	}
+	return fmt.Sprintf(template, url.PathEscape(username))
 }
