@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 	"sync"
 )
 
@@ -31,17 +32,30 @@ type Checker struct {
 	conf     *CheckConfig
 }
 
+// escapeUsername sanitizes the username based on its position in the URL template.
+// If the injection point (%s) is in the query string (after ?), it uses url.QueryEscape.
+// Otherwise, it uses url.PathEscape.
+func escapeUsername(template, username string) string {
+	qIdx := strings.Index(template, "?")
+	sIdx := strings.Index(template, "%s")
+
+	if qIdx != -1 && sIdx > qIdx {
+		return url.QueryEscape(username)
+	}
+	return url.PathEscape(username)
+}
+
 // ProfileURL return profile url of username
 func (c *Check) ProfileURL() string {
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, escapeUsername(c.site.profileURL, c.username))
 }
 
 // ProbeURL return page which using for check existance of username
 func (c *Check) ProbeURL() string {
 	if c.site.probeURL != "" {
-		return fmt.Sprintf(c.site.probeURL, c.username)
+		return fmt.Sprintf(c.site.probeURL, escapeUsername(c.site.probeURL, c.username))
 	}
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, escapeUsername(c.site.profileURL, c.username))
 
 }
 
