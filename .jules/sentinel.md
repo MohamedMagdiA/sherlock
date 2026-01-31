@@ -1,0 +1,4 @@
+## 2024-05-23 - URL Injection via Unsanitized Username
+**Vulnerability:** Usernames were directly injected into URL templates using `fmt.Sprintf` without sanitization. This allowed characters like `/`, `?`, and `&` to alter the URL structure, potentially leading to path traversal, query parameter injection, or malformed requests.
+**Learning:** `fmt.Sprintf` does not handle URL encoding. Go's `net/http` client expects a valid URL string or a `url.URL` object. When constructing URLs from string templates, input must be explicitly escaped. Context matters: `url.PathEscape` is for path segments (encoding `?`, `#`), while `url.QueryEscape` is for query parameters (encoding space as `+`).
+**Prevention:** Implement a strict sanitization helper that escapes user input based on its context within the URL (path vs. query). Never trust raw user input in URL construction.
