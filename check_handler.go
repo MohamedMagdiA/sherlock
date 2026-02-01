@@ -100,7 +100,7 @@ func redirectChecker(redirectUrlTemplate string) checkerFunc {
 		}
 		var errorURL string
 		if strings.Contains(redirectUrlTemplate, "%s") {
-			errorURL = fmt.Sprintf(redirectUrlTemplate, check.username)
+			errorURL = fmt.Sprintf(redirectUrlTemplate, escapeUsername(redirectUrlTemplate, check.username))
 		} else {
 			errorURL = redirectUrlTemplate
 		}
