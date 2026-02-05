@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 	"sync"
 )
 
@@ -31,18 +32,31 @@ type Checker struct {
 	conf     *CheckConfig
 }
 
+func escapeUsername(template, username string) string {
+	if strings.Contains(template, "?") {
+		qIdx := strings.Index(template, "?")
+		sIdx := strings.Index(template, "%s")
+		if qIdx != -1 && sIdx > qIdx {
+			return url.QueryEscape(username)
+		}
+	}
+	return url.PathEscape(username)
+}
+
 // ProfileURL return profile url of username
 func (c *Check) ProfileURL() string {
-	return fmt.Sprintf(c.site.profileURL, c.username)
+	encoded := escapeUsername(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, encoded)
 }
 
 // ProbeURL return page which using for check existance of username
 func (c *Check) ProbeURL() string {
 	if c.site.probeURL != "" {
-		return fmt.Sprintf(c.site.probeURL, c.username)
+		encoded := escapeUsername(c.site.probeURL, c.username)
+		return fmt.Sprintf(c.site.probeURL, encoded)
 	}
-	return fmt.Sprintf(c.site.profileURL, c.username)
-
+	encoded := escapeUsername(c.site.profileURL, c.username)
+	return fmt.Sprintf(c.site.profileURL, encoded)
 }
 
 func newChecker(username string, sites *[]Site, proxyURL *url.URL, verbose bool) *Checker {
